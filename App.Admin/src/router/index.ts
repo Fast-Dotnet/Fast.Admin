@@ -37,6 +37,11 @@ router.beforeEach(async (to, from, next) => {
 
 	// 判断是否存在Token
 	if (!userInfoStore.token) {
+		if (from.path === CommonRoute.Login && to.path === CommonRoute.Login) {
+			next(false);
+			return;
+		}
+
 		// 判断当前页面是否需要登录
 		if (!to.noLogin) {
 			uni.showToast({ title: "请登录", icon: "none" });

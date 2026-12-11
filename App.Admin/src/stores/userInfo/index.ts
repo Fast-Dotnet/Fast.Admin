@@ -23,6 +23,8 @@ type IState = {
 	authMobilePopup: boolean;
 };
 
+let isLoginNavigationPending = false;
+
 /** 当前账号、租户与登录凭据状态 */
 export const useUserInfo = defineStore(
 	"userInfo",
@@ -168,20 +170,22 @@ export const useUserInfo = defineStore(
 			// 删除 HTTP 缓存数据
 			Local.removeByPrefix("HTTP_CACHE_");
 
-			const pages = getCurrentPages();
-			const currentPage = pages[pages.length - 1] as {
-				route?: string;
-				$page?: { fullPath?: string };
-			};
+			if (isLoginNavigationPending) return;
+			const pages = getCurrentPages<{ $page?: { fullPath?: string } }>();
+			const currentPage = pages[pages.length - 1];
 			const currentPath = currentPage?.route ? `/${currentPage.route.replace(/^\/+/, "")}` : "";
 			// 排除登录页面报错的问题
-			if (currentPath === CommonRoute.Login) {
-				uni.navigateTo({ url: CommonRoute.Login });
-			} else {
-				const fullPath = currentPage?.$page?.fullPath || currentPath;
-				const redirect = fullPath ? `?redirect=${encodeURIComponent(fullPath)}` : "";
-				uni.reLaunch({ url: `${CommonRoute.Login}${redirect}` });
-			}
+			if (currentPath === CommonRoute.Login) return;
+
+			const fullPath = currentPage?.$page?.fullPath || currentPath;
+			const redirect = fullPath ? `?redirect=${encodeURIComponent(fullPath)}` : "";
+			isLoginNavigationPending = true;
+			uni.reLaunch({
+				url: `${CommonRoute.Login}${redirect}`,
+				complete: () => {
+					isLoginNavigationPending = false;
+				},
+			});
 		};
 
 		/** 退出登录。 */
