@@ -12,8 +12,8 @@ using System.Data;
 using System.Reflection;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
+using MiniExcelLib.Core.Attributes;
 using MiniExcelLibs;
-using MiniExcelLibs.Attributes;
 using MiniExcelLibs.OpenXml;
 
 namespace Fast.Core;
@@ -255,11 +255,10 @@ public static class MiniExcelUtil
         where T : class, new()
     {
         // 使用 MiniExcel 读取 Excel 数据（启用 useHeaderRow 以列头名称作为 Key）
-        IEnumerable<dynamic> rows =
-            await stream.QueryAsync(true, sheetName, excelType, startCell, cancellationToken: cancellationToken);
-
-        // 将动态行数据转换为字典列表
-        var rowList = rows.Cast<IDictionary<string, object>>().ToList();
+        List<IDictionary<string, object>> rowList = await stream
+            .QueryAsync(true, sheetName, excelType, startCell, cancellationToken: cancellationToken)
+            .Cast<IDictionary<string, object>>()
+            .ToListAsync(cancellationToken);
 
         // 将原始行数据解析为强类型Dto列表，并进行验证
         return ParseImportData<T>(rowList);
@@ -301,11 +300,10 @@ public static class MiniExcelUtil
         where T : class, new()
     {
         // 使用 MiniExcel 异步从文件读取数据
-        IEnumerable<dynamic> rows = await MiniExcel.QueryAsync(filePath, true, sheetName, excelType, startCell,
-            cancellationToken: cancellationToken);
-
-        // 将动态行数据转换为字典列表
-        var rowList = rows.Cast<IDictionary<string, object>>().ToList();
+        List<IDictionary<string, object>> rowList = await MiniExcel
+            .QueryAsync(filePath, true, sheetName, excelType, startCell, cancellationToken: cancellationToken)
+            .Cast<IDictionary<string, object>>()
+            .ToListAsync(cancellationToken);
 
         // 将原始行数据解析为强类型Dto列表，并进行验证
         return ParseImportData<T>(rowList);

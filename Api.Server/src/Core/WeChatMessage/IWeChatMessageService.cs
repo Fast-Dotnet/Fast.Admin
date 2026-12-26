@@ -26,7 +26,7 @@ public interface IWeChatMessageService
     /// <param name="miniProgramAppId">跳转的小程序 AppId，为空时不指定小程序跳转</param>
     /// <param name="pagePath">跳转的小程序页面路径，为空时使用小程序默认页面</param>
     Task SendServiceAccountSubscribeMessage(string appKey, string appSecret, string templateId, string openId,
-        IDictionary<string, CgibinMessageSubscribeBusinessSendRequest.Types.DataItem> data, string pageUrl = null,
+        Dictionary<string, CgibinMessageSubscribeBusinessSendRequest.Types.DataItem> data, string pageUrl = null,
         string miniProgramAppId = null, string pagePath = null);
 
     /// <summary>
@@ -41,7 +41,7 @@ public interface IWeChatMessageService
     /// <param name="miniProgramAppId">跳转的小程序 AppId，为空时不跳转小程序</param>
     /// <param name="pagePath">跳转的小程序页面路径，为空时使用小程序默认页面</param>
     Task SendOfficialAccountTemplateMessage(string appKey, string appSecret, string templateId, string openId,
-        IDictionary<string, CgibinMessageTemplateSendRequest.Types.DataItem> data, string url = null,
+        Dictionary<string, CgibinMessageTemplateSendRequest.Types.DataItem> data, string url = null,
         string miniProgramAppId = null, string pagePath = null);
 
     /// <summary>
@@ -54,5 +54,5 @@ public interface IWeChatMessageService
     /// <param name="data">订阅消息模板数据，键为模板字段名，值为对应的字段内容</param>
     /// <param name="pagePath">用户点击订阅消息后跳转的小程序页面路径，为空时不指定跳转页面</param>
     Task SendMiniProgramSubscribeMessage(string appKey, string appSecret, string templateId, string openId,
-        IDictionary<string, CgibinMessageSubscribeSendRequest.Types.DataItem> data, string pagePath = null);
+        Dictionary<string, CgibinMessageSubscribeSendRequest.Types.DataItem> data, string pagePath = null);
 }

@@ -428,7 +428,7 @@ const slots = defineSlots<{
 const pagingVersion = shallowRef<number>(undefined);
 
 /** 已加载的完整列表，追加页数据由 z-paging 合并 */
-const modelValue = defineModel<TResult[]>({ default: () => [] });
+const modelValue = defineModel<TResult[]>({ default: (): TResult[] => [] });
 /** 搜索条件对象；作为 Ref 提供给布局插槽，业务字段与 requestApi 入参类型对齐 */
 const searchParam = defineModel<Partial<TInput extends PagedInput ? TInput : PagedInput>>("searchParam", {
 	default: () => ({}),

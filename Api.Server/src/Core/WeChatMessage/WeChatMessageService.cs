@@ -34,7 +34,7 @@ public class WeChatMessageService : IWeChatMessageService, ISingletonDependency
 
     /// <inheritdoc />
     public async Task SendServiceAccountSubscribeMessage(string appKey, string appSecret, string templateId, string openId,
-        IDictionary<string, CgibinMessageSubscribeBusinessSendRequest.Types.DataItem> data, string pageUrl = null,
+        Dictionary<string, CgibinMessageSubscribeBusinessSendRequest.Types.DataItem> data, string pageUrl = null,
         string miniProgramAppId = null, string pagePath = null)
     {
         ArgumentNullException.ThrowIfNull(appKey);
@@ -119,7 +119,7 @@ public class WeChatMessageService : IWeChatMessageService, ISingletonDependency
 
     /// <inheritdoc />
     public async Task SendOfficialAccountTemplateMessage(string appKey, string appSecret, string templateId, string openId,
-        IDictionary<string, CgibinMessageTemplateSendRequest.Types.DataItem> data, string url = null,
+        Dictionary<string, CgibinMessageTemplateSendRequest.Types.DataItem> data, string url = null,
         string miniProgramAppId = null, string pagePath = null)
     {
         ArgumentNullException.ThrowIfNull(appKey);
@@ -204,7 +204,7 @@ public class WeChatMessageService : IWeChatMessageService, ISingletonDependency
 
     /// <inheritdoc />
     public async Task SendMiniProgramSubscribeMessage(string appKey, string appSecret, string templateId, string openId,
-        IDictionary<string, CgibinMessageSubscribeSendRequest.Types.DataItem> data, string pagePath = null)
+        Dictionary<string, CgibinMessageSubscribeSendRequest.Types.DataItem> data, string pagePath = null)
     {
         ArgumentNullException.ThrowIfNull(appKey);
         ArgumentNullException.ThrowIfNull(appSecret);

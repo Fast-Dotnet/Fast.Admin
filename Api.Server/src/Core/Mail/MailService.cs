@@ -11,6 +11,7 @@ using System.Text.RegularExpressions;
 using CSRedis;
 using Fast.Center.Domain;
 using Fast.SqlSugar;
+using MailKit;
 using MailKit.Net.Smtp;
 using MailKit.Security;
 using Microsoft.AspNetCore.Http;
