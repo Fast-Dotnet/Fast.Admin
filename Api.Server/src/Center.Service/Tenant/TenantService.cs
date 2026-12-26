@@ -260,7 +260,7 @@ public class TenantService : IDynamicApplication
         tenantModel.AdminPhone = input.AdminPhone;
         tenantModel.LogoUrl = input.LogoUrl;
         tenantModel.AliyunSignName = input.AliyunSignName;
-        tenantModel.TenantOptions = tenantModel.TenantOptions;
+        tenantModel.TenantOptions = input.TenantOptions;
         tenantModel.RowVersion = input.RowVersion;
 
         await _repository.Ado.UseTranAsync(async () =>

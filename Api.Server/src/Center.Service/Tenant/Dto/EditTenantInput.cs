@@ -102,6 +102,6 @@ public class EditTenantInput : UpdateVersionInput
     /// <summary>
     /// 租户配置选项
     /// </summary>
-    [EnumRequired(ErrorMessage = "租户配置选项不能为空")]
+    [EnumRequired(ErrorMessage = "租户配置选项无效", FlagEnum = true, AllowZero = true)]
     public TenantOptionsEnum TenantOptions { get; set; }
 }
