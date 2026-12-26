@@ -29,6 +29,12 @@
 			<wd-divider content-position="left">阿里云</wd-divider>
 			<FaField label="签名名称" :value="formData.aliyunSignName" selectable />
 
+			<wd-divider content-position="left">配置选项</wd-divider>
+			<FaCheckboxGroup :name="false" :model-value="formData.tenantOptions" type="square" disabled>
+				<wd-checkbox :name="TenantOptionsEnum.SingleLogin">单点登录</wd-checkbox>
+				<wd-checkbox :name="TenantOptionsEnum.LoginIdentityVerificationOpen">登录后身份验证</wd-checkbox>
+			</FaCheckboxGroup>
+
 			<wd-divider content-position="left">其他信息</wd-divider>
 			<FaField label="创建人" :value="formData.createdUserName" selectable />
 			<FaField label="创建时间" :value="formData.createdTime" selectable />
@@ -41,6 +47,7 @@
 <script setup lang="ts">
 import { ref, shallowRef } from "vue";
 import { throttle } from "@fast-china/utils";
+import { TenantOptionsEnum } from "@/api/enums/TenantOptionsEnum";
 import { tenantApi } from "@/api/services/Center/tenant";
 import type { QueryTenantDetailOutput } from "@/api/services/Center/tenant/models/QueryTenantDetailOutput";
 import type { FaPopupInstance } from "@/components";

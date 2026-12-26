@@ -41,6 +41,16 @@
 			<FaFormItem label="签名名称" :value="state.formData.aliyunSignName" span="2" />
 
 			<FaLayoutGridItem span="2">
+				<el-divider content-position="left">配置选项</el-divider>
+			</FaLayoutGridItem>
+			<FaFormItem prop="tenantOptions" span="2">
+				<CheckboxGroup :name="false" :model-value="state.formData.tenantOptions" disabled>
+					<el-checkbox :value="TenantOptionsEnum.SingleLogin">单点登录</el-checkbox>
+					<el-checkbox :value="TenantOptionsEnum.LoginIdentityVerificationOpen">登录后身份验证</el-checkbox>
+				</CheckboxGroup>
+			</FaFormItem>
+
+			<FaLayoutGridItem span="2">
 				<el-divider content-position="left">其他信息</el-divider>
 			</FaLayoutGridItem>
 			<FaFormItem label="创建人" :value="state.formData.createdUserName" />
@@ -54,6 +64,7 @@
 <script setup lang="ts">
 import { reactive, useTemplateRef } from "vue";
 import { withDefineType } from "@fast-china/utils";
+import { TenantOptionsEnum } from "@/api/enums/TenantOptionsEnum";
 import { tenantApi } from "@/api/services/Center/tenant";
 import type { FaDialogInstance } from "fast-element-plus";
 import type { QueryTenantDetailOutput } from "@/api/services/Center/tenant/models/QueryTenantDetailOutput";
