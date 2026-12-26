@@ -35,27 +35,9 @@ internal static class ConfigSeedData
                 new()
                 {
                     ConfigId = YitIdHelper.NextId(),
-                    ConfigCode = ConfigConst.SingleLogin,
-                    ConfigName = "单点登录",
-                    ConfigValue = "True",
-                    Remark = "True：打开（同一应用、租户、用户及设备类型仅保留最后一次登录，不同设备类型可同时在线）；False：关闭；",
-                    CreatedTime = dateTime
-                },
-                new()
-                {
-                    ConfigId = YitIdHelper.NextId(),
                     ConfigCode = ConfigConst.LoginCaptchaOpen,
                     ConfigName = "登录验证码开关",
                     ConfigValue = "True",
-                    Remark = "True：打开；False：关闭；",
-                    CreatedTime = dateTime
-                },
-                new()
-                {
-                    ConfigId = YitIdHelper.NextId(),
-                    ConfigCode = ConfigConst.LoginIdentityVerificationOpen,
-                    ConfigName = "登录后身份验证开关",
-                    ConfigValue = "False",
                     Remark = "True：打开；False：关闭；",
                     CreatedTime = dateTime
                 },

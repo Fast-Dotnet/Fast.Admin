@@ -19,19 +19,9 @@ public static class ConfigConst
     public const string SingleTenantWhenAutoLogin = "SINGLE_TENANT_WHEN_AUTO_LOGIN";
 
     /// <summary>
-    /// 单点登录
-    /// </summary>
-    public const string SingleLogin = "SINGLE_LOGIN";
-
-    /// <summary>
     /// 登录验证码开关
     /// </summary>
     public const string LoginCaptchaOpen = "LOGIN_CAPTCHA_OPEN";
-
-    /// <summary>
-    /// 登录后身份验证开关
-    /// </summary>
-    public const string LoginIdentityVerificationOpen = "LOGIN_IDENTITY_VERIFICATION_OPEN";
 
     /// <summary>
     /// 邮件服务器地址

@@ -100,6 +100,11 @@ public class QueryTenantDetailOutput : PagedOutput
     public string AliyunSignName { get; set; }
 
     /// <summary>
+    /// 租户配置选项
+    /// </summary>
+    public TenantOptionsEnum TenantOptions { get; set; }
+
+    /// <summary>
     /// 初次登录设备
     /// </summary>
     public string FirstLoginDevice { get; set; }

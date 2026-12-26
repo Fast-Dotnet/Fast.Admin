@@ -101,4 +101,9 @@ public class QueryTenantPagedOutput : PagedOutput
     /// 阿里云签名名称
     /// </summary>
     public string AliyunSignName { get; set; }
+
+    /// <summary>
+    /// 租户配置选项
+    /// </summary>
+    public TenantOptionsEnum TenantOptions { get; set; }
 }

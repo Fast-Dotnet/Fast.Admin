@@ -169,8 +169,7 @@ public sealed class User : AuthUserInfo, IUser, IScopedDependency
             SetAuthUser(authUserInfo, true);
 
             // 单点登录只撤销同一应用、租户、设备类型和用户的其他会话
-            bool singleLogin = bool.Parse(await ConfigContext.GetConfig(ConfigConst.SingleLogin));
-            if (singleLogin)
+            if (await TenantContext.IsSingleLoginEnabled(authUserInfo))
             {
                 string delCacheKey = CacheConst.GetCacheKey(CacheConst.AuthUser, authUserInfo.AppNo, authUserInfo.TenantNo,
                     authUserInfo.DeviceType.ToString(), authUserInfo.EmployeeNo, "*");
@@ -260,8 +259,7 @@ public sealed class User : AuthUserInfo, IUser, IScopedDependency
             SetAuthUser(authUserInfo, true);
 
             // 单点登录只撤销同一应用、租户、设备类型和用户的其他会话
-            bool singleLogin = bool.Parse(await ConfigContext.GetConfig(ConfigConst.SingleLogin));
-            if (singleLogin)
+            if (await TenantContext.IsSingleLoginEnabled(authUserInfo))
             {
                 string delCacheKey = CacheConst.GetCacheKey(CacheConst.AuthUser, authUserInfo.AppNo, authUserInfo.TenantNo,
                     authUserInfo.DeviceType.ToString(), authUserInfo.EmployeeNo, "*");

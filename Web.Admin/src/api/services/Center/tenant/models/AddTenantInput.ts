@@ -1,4 +1,5 @@
 import type { EditionEnum } from "@/api/enums/EditionEnum";
+import type { TenantOptionsEnum } from "@/api/enums/TenantOptionsEnum";
 
 /**
  * 添加租户输入
@@ -52,5 +53,9 @@ export interface AddTenantInput {
 	 * 阿里云签名名称
 	 */
 	aliyunSignName?: string;
+	/**
+	 * 租户配置选项
+	 */
+	tenantOptions?: TenantOptionsEnum;
 }
 

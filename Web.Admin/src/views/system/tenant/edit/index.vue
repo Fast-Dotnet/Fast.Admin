@@ -73,6 +73,16 @@
 			<FaFormItem prop="aliyunSignName" label="签名名称">
 				<el-input v-model="state.formData.aliyunSignName" maxlength="30" placeholder="请输入阿里云签名名称" />
 			</FaFormItem>
+
+			<FaLayoutGridItem span="2">
+				<el-divider content-position="left">配置选项</el-divider>
+			</FaLayoutGridItem>
+			<FaFormItem prop="tenantOptions">
+				<CheckboxGroup :name="false" v-model="state.formData.tenantOptions">
+					<el-checkbox :value="TenantOptionsEnum.SingleLogin">单点登录</el-checkbox>
+					<el-checkbox :value="TenantOptionsEnum.LoginIdentityVerificationOpen">登录后身份验证</el-checkbox>
+				</CheckboxGroup>
+			</FaFormItem>
 		</FaForm>
 	</FaDialog>
 </template>
@@ -85,6 +95,7 @@ import { withDefineType } from "@fast-china/utils";
 import { pinyin } from "pinyin-pro";
 import { CommonStatusEnum } from "@/api/enums/CommonStatusEnum";
 import { EditionEnum } from "@/api/enums/EditionEnum";
+import { TenantOptionsEnum } from "@/api/enums/TenantOptionsEnum";
 import { tenantApi } from "@/api/services/Center/tenant";
 import { fileApi } from "@/api/services/File";
 import type { FormRules } from "element-plus";
@@ -132,6 +143,8 @@ const handleSpellName = (value: string) => {
 const handleConfirm = () => {
 	faDialogRef.value.close(async () => {
 		await faFormRef.value.validateScrollToField();
+		// 全部取消时组件返回 undefined，显式提交 0 才能清空租户选项
+		state.formData.tenantOptions ??= TenantOptionsEnum.None;
 		switch (state.dialogState) {
 			case "add":
 				await tenantApi.addTenant(state.formData);
@@ -152,6 +165,7 @@ const add = () => {
 		state.dialogTitle = "添加租户";
 		state.formData = {
 			edition: EditionEnum.Trial,
+			tenantOptions: TenantOptionsEnum.SingleLogin,
 			status: CommonStatusEnum.Enable,
 		};
 	});

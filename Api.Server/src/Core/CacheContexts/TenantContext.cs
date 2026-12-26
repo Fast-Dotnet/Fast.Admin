@@ -152,4 +152,22 @@ public class TenantContext
         string cacheKey = CacheConst.GetCacheKey(CacheConst.Center.Tenant, "*");
         await centerCache.DelByPatternAsync(cacheKey);
     }
+
+    /// <summary>
+    /// 判断指定用户是否启用单点登录
+    /// </summary>
+    /// <param name="user">待判断的授权用户信息</param>
+    /// <returns>启用单点登录时返回 <see langword="true"/>，否则返回 <see langword="false"/></returns>
+    /// <remarks>未绑定租户的客户端用户默认启用单点登录。其他用户按所属租户的 <see cref="TenantOptionsEnum.SingleLogin"/> 配置判断</remarks>
+    internal static async Task<bool> IsSingleLoginEnabled(AuthUserInfo user)
+    {
+        // 未绑定租户的客户端使用应用编号作为 TenantNo，沿用原有的单点登录默认值。
+        if (user.TenantId == 0 && user.ClientUserId > 0)
+        {
+            return true;
+        }
+
+        TenantModel tenant = await GetTenant(user.TenantNo);
+        return tenant.TenantOptions.HasFlag(TenantOptionsEnum.SingleLogin);
+    }
 }

@@ -115,6 +115,7 @@ public class InitDatabaseHostedService : IHostedService
                     AdminPhone = null,
                     RobotName = "机器人",
                     TenantType = TenantTypeEnum.System,
+                    TenantOptions = TenantOptionsEnum.SingleLogin,
                     LogoUrl = GlobalContext.InitializationSettings.DefaultLogo,
                     AliyunSignName = "FastDotnet",
                     CreatedTime = dateTime

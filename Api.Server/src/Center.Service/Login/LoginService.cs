@@ -339,7 +339,7 @@ public partial class LoginService : IDynamicApplication
         }
 
         // 登录后身份验证开关
-        bool loginIdentityVerificationOpen = bool.Parse(await ConfigContext.GetConfig(ConfigConst.LoginIdentityVerificationOpen));
+        bool loginIdentityVerificationOpen = tenantModel.TenantOptions.HasFlag(TenantOptionsEnum.LoginIdentityVerificationOpen);
 
         // 登录
         await _user.Login(new AuthUserInfo

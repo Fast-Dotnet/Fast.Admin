@@ -53,6 +53,15 @@
 					<wd-input v-model="state.formData.aliyunSignName" clearable :maxlength="30" placeholder="请输入阿里云签名名称" />
 				</wd-form-item>
 			</wd-cell-group>
+
+			<wd-cell-group title="配置选项">
+				<wd-form-item prop="tenantOptions">
+					<FaCheckboxGroup :name="false" v-model="state.formData.tenantOptions" type="square">
+						<wd-checkbox :name="TenantOptionsEnum.SingleLogin">单点登录</wd-checkbox>
+						<wd-checkbox :name="TenantOptionsEnum.LoginIdentityVerificationOpen">登录后身份验证</wd-checkbox>
+					</FaCheckboxGroup>
+				</wd-form-item>
+			</wd-cell-group>
 		</wd-form>
 
 		<wd-button custom-class="fa-form-submit" type="primary" @click="handleConfirm">保存</wd-button>
@@ -67,6 +76,7 @@ import { useRouter } from "@wot-ui/router";
 import { pinyin } from "pinyin-pro";
 import { CommonStatusEnum } from "@/api/enums/CommonStatusEnum";
 import { EditionEnum } from "@/api/enums/EditionEnum";
+import { TenantOptionsEnum } from "@/api/enums/TenantOptionsEnum";
 import { tenantApi } from "@/api/services/Center/tenant";
 import { fileApi } from "@/api/services/File";
 import { RegExps } from "@/constants";
@@ -94,6 +104,7 @@ const state = reactive({
 	loading: false,
 	formData: withDefineType<AddTenantInput & EditTenantInput>({
 		edition: EditionEnum.Trial,
+		tenantOptions: TenantOptionsEnum.SingleLogin,
 		status: CommonStatusEnum.Enable,
 	}),
 	formSchema: useFormSchema<AddTenantInput & EditTenantInput>({
@@ -126,6 +137,8 @@ const handleSpellName = (value: string) => {
 const handleConfirm = throttle(async () => {
 	const { valid } = await formRef.value.validate();
 	if (!valid) return;
+	// 全部取消时组件返回 undefined，显式提交 0 才能清空租户选项
+	state.formData.tenantOptions ??= TenantOptionsEnum.None;
 	state.loading = true;
 	try {
 		switch (state.pageMode) {

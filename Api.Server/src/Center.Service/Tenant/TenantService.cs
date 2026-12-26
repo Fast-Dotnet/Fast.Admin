@@ -103,6 +103,7 @@ public class TenantService : IDynamicApplication
                 TenantType = sl.TenantType,
                 LogoUrl = sl.LogoUrl,
                 AliyunSignName = sl.AliyunSignName,
+                TenantOptions = sl.TenantOptions,
                 CreatedUserName = sl.CreatedUserName,
                 CreatedTime = sl.CreatedTime,
                 UpdatedUserName = sl.UpdatedUserName,
@@ -142,6 +143,7 @@ public class TenantService : IDynamicApplication
                 TenantType = t1.TenantType,
                 LogoUrl = t1.LogoUrl,
                 AliyunSignName = t1.AliyunSignName,
+                TenantOptions = t1.TenantOptions,
                 CreatedUserName = t1.CreatedUserName,
                 CreatedTime = t1.CreatedTime,
                 UpdatedUserName = t1.UpdatedUserName,
@@ -209,7 +211,8 @@ public class TenantService : IDynamicApplication
             RobotName = input.RobotName,
             TenantType = TenantTypeEnum.Common,
             LogoUrl = input.LogoUrl,
-            AliyunSignName = input.AliyunSignName
+            AliyunSignName = input.AliyunSignName,
+            TenantOptions = input.TenantOptions
         };
 
         await _repository.Ado.UseTranAsync(async () =>
@@ -257,6 +260,7 @@ public class TenantService : IDynamicApplication
         tenantModel.AdminPhone = input.AdminPhone;
         tenantModel.LogoUrl = input.LogoUrl;
         tenantModel.AliyunSignName = input.AliyunSignName;
+        tenantModel.TenantOptions = tenantModel.TenantOptions;
         tenantModel.RowVersion = input.RowVersion;
 
         await _repository.Ado.UseTranAsync(async () =>

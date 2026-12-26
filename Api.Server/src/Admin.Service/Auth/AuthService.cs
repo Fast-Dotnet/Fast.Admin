@@ -70,7 +70,7 @@ public class AuthService : IDynamicApplication
         }
 
         // 登录后身份验证开关
-        bool loginIdentityVerificationOpen = bool.Parse(await ConfigContext.GetConfig(ConfigConst.LoginIdentityVerificationOpen));
+        bool loginIdentityVerificationOpen = tenantModel.TenantOptions.HasFlag(TenantOptionsEnum.LoginIdentityVerificationOpen);
 
         var result = new GetLoginUserInfoOutput
         {

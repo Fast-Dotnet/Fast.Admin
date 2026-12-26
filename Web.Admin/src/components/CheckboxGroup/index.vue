@@ -27,7 +27,7 @@
 <script setup lang="ts">
 import { type PropType, computed } from "vue";
 import { checkboxGroupProps } from "element-plus";
-import { useProps } from "@fast-china/utils";
+import { omit, useProps } from "@fast-china/utils";
 import { useApp } from "@/stores";
 
 defineOptions({
@@ -36,7 +36,7 @@ defineOptions({
 
 const props = defineProps({
 	// eslint-disable-next-line @typescript-eslint/no-deprecated -- Element Plus 2.x 暂无等价的公开运行时 Props 对象替代。
-	...checkboxGroupProps,
+	...omit(checkboxGroupProps, ["modelValue"]),
 	/** 是否使用按钮样式 */
 	button: {
 		type: Boolean,

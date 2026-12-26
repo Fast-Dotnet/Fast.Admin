@@ -1,5 +1,6 @@
 import type { CommonStatusEnum } from "@/api/enums/CommonStatusEnum";
 import type { EditionEnum } from "@/api/enums/EditionEnum";
+import type { TenantOptionsEnum } from "@/api/enums/TenantOptionsEnum";
 
 /**
  * 租户编辑输入
@@ -61,6 +62,10 @@ export interface EditTenantInput {
 	 * 阿里云签名名称
 	 */
 	aliyunSignName?: string;
+	/**
+	 * 租户配置选项
+	 */
+	tenantOptions?: TenantOptionsEnum;
 	/**
 	 * 
 	 */

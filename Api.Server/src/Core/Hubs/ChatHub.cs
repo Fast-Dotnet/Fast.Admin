@@ -260,9 +260,7 @@ public class ChatHub : Hub<IChatClient>
         }
 
         // 单点登录只下线同一设备类型的其他连接
-        bool singleLogin = bool.Parse(await ConfigContext.GetConfig(ConfigConst.SingleLogin));
-
-        if (singleLogin)
+        if (await TenantContext.IsSingleLoginEnabled(authUserInfo))
         {
             List<string> connectionIdList = await _repository.Queryable<TenantOnlineUserModel>()
                 .ClearFilter<IBaseTEntity>()

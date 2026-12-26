@@ -5,6 +5,8 @@
 // 本软件按“原样”提供，相关免责声明及责任限制以许可证及适用法律为准。
 // 版权来源、合法使用与二次开发责任说明见仓库根目录 README.md。
 
+using Fast.Center.Domain;
+
 namespace Fast.Center.Service.Tenant.Dto;
 
 /// <summary>
@@ -84,4 +86,10 @@ public class AddTenantInput
     /// 阿里云签名名称
     /// </summary>
     public string AliyunSignName { get; set; }
+
+    /// <summary>
+    /// 租户配置选项
+    /// </summary>
+    [EnumRequired(ErrorMessage = "租户配置选项不能为空")]
+    public TenantOptionsEnum TenantOptions { get; set; }
 }
