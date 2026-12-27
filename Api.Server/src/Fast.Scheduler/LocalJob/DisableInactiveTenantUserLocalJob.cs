@@ -16,7 +16,7 @@ using SqlSugar;
 namespace Fast.Scheduler.LocalJob;
 
 /// <summary>
-/// 禁用连续30天未在所属租户登录的普通职员本地作业
+/// 禁用连续30天未在所属租户登录且无有效业务请求的普通职员本地作业
 /// </summary>
 public class DisableInactiveTenantUserLocalJob : ISchedulerJob
 {
@@ -40,7 +40,7 @@ public class DisableInactiveTenantUserLocalJob : ISchedulerJob
             RetryTimes = null,
             RetryMillisecond = null,
             MailMessage = MailMessageEnum.Error,
-            Description = "每天00:05检查最近30天无成功登录记录的普通职员，仅禁用当前租户登录身份，不撤销会话。"
+            Description = "每天00:05检查最近30天无成功登录且无有效业务请求的普通职员，仅禁用当前租户登录身份，不撤销会话。"
         };
     }
 
@@ -51,6 +51,7 @@ public class DisableInactiveTenantUserLocalJob : ISchedulerJob
         DateTime dateTime = DateTime.Now;
         DateTime cutoff = dateTime.Date.AddDays(-30);
         DateTime firstMonth = new(cutoff.Year, cutoff.Month, 1);
+        DateTime firstWeek = cutoff.AddDays(-(((int)cutoff.DayOfWeek + 6) % 7));
 
         // 系统级作业只管理正常营业租户的普通职员，不处理平台账号和管理员身份。
         List<long> tenantIds = await db.Queryable<TenantModel>()
@@ -86,19 +87,32 @@ public class DisableInactiveTenantUserLocalJob : ISchedulerJob
         // 加载Aop
         SugarEntityFilter.LoadSugarAop(FastContext.HostEnvironment.IsDevelopment(), logDb);
 
-        // 仅查询最近30天覆盖的月分表。
-        var tableInfos = logDb.SplitHelper<VisitLogModel>()
+        var recentLogins = new HashSet<(long TenantId, long EmployeeId)>();
+        var recentRequests = new HashSet<(long TenantId, long EmployeeId)>();
+
+        // 仅查询最近30天访问日志的月分表。
+        var visitLogTableInfos = logDb.SplitHelper<VisitLogModel>()
             .GetTables()
             .Where(t => t.Date >= firstMonth && t.Date <= dateTime)
             .ToList();
+        // 仅查询最近30天请求日志的周分表。
+        var requestLogTableInfos = logDb.SplitHelper<RequestLogModel>()
+            .GetTables()
+            .Where(t => t.Date >= firstWeek && t.Date <= dateTime)
+            .ToList();
 
-        var recentLogins = new HashSet<(long TenantId, long EmployeeId)>();
-        foreach (SplitTableInfo table in tableInfos)
+        if (visitLogTableInfos.Count == 0 && requestLogTableInfos.Count == 0)
+        {
+            throw new InvalidOperationException("未找到有效的访问日志和请求日志分表，已中止职员禁用检查。");
+        }
+
+        foreach (SplitTableInfo tableInfo in visitLogTableInfos)
         {
             var rows = await logDb.Queryable<VisitLogModel>()
-                .AS(table.TableName)
+                .AS(tableInfo.TableName)
                 .ClearFilter<IBaseTEntity>()
-                .Where(t => t.VisitType == VisitTypeEnum.Login && t.CreatedTime >= cutoff && t.CreatedTime <= dateTime)
+                .Where(wh => wh.VisitType == VisitTypeEnum.Login && wh.CreatedTime >= cutoff && wh.CreatedTime <= dateTime)
+                .Where(wh => wh.CreatedUserId != null)
                 .Select(t => new {t.TenantId, t.CreatedUserId})
                 .Distinct()
                 .ToListAsync();
@@ -112,8 +126,47 @@ public class DisableInactiveTenantUserLocalJob : ISchedulerJob
             }
         }
 
-        int disabledCount = 0;
+        // 仅统计本次检查范围内的职员，全部登录过时无需查询请求日志。
+        int loginCount = employeeList.Count(t => recentLogins.Contains((t.TenantId, t.EmployeeId)));
+        if (loginCount == employeeList.Count)
+        {
+            return $"符合检查条件：{employeeList.Count}人；最近30天均有登录记录。";
+        }
 
+        // 只统计业务访问，鉴权、通知和回调等后台请求不计入活跃。
+        List<HttpRequestActionEnum> businessActions =
+        [
+            HttpRequestActionEnum.Paged, HttpRequestActionEnum.Query, HttpRequestActionEnum.Add, HttpRequestActionEnum.Edit,
+            HttpRequestActionEnum.Delete, HttpRequestActionEnum.Submit, HttpRequestActionEnum.Upload,
+            HttpRequestActionEnum.Download,
+            HttpRequestActionEnum.Import, HttpRequestActionEnum.Export
+        ];
+
+        foreach (SplitTableInfo tableInfo in requestLogTableInfos)
+        {
+            var rows = await logDb.Queryable<RequestLogModel>()
+                .AS(tableInfo.TableName)
+                .ClearFilter<IBaseTEntity>()
+                .Where(wh => wh.IsSuccess && wh.CreatedTime >= cutoff && wh.CreatedTime <= dateTime)
+                .Where(wh => wh.TenantId != null)
+                .Where(wh => wh.CreatedUserId != null)
+                .Where(wh => businessActions.Contains(wh.OperationAction))
+                .Select(t => new {t.TenantId, t.CreatedUserId})
+                .Distinct()
+                .ToListAsync();
+
+            foreach (var row in rows)
+            {
+                if (row.TenantId is { } tenantId && row.CreatedUserId is { } employeeId)
+                {
+                    recentRequests.Add((tenantId, employeeId));
+                }
+            }
+        }
+
+        // 同一职员可能在多个周分表中有业务请求，按租户和职员统计一次。
+        var disabledEmployeeList = new List<(long TenantId, long EmployeeId)>();
+        int requestCount = 0;
         foreach (var employee in employeeList)
         {
             if (recentLogins.Contains((employee.TenantId, employee.EmployeeId)))
@@ -121,16 +174,32 @@ public class DisableInactiveTenantUserLocalJob : ISchedulerJob
                 continue;
             }
 
-            // 仅修改租户登录身份状态。条件更新保证重复执行不会把已禁用账号再次修改。
-            disabledCount += await db.Updateable<TenantUserModel>()
-                .SetColumns(t => new TenantUserModel {Status = CommonStatusEnum.Disable, RowVersion = t.RowVersion + 1})
-                .Where(t => t.TenantId == employee.TenantId && t.EmployeeId == employee.EmployeeId)
-                .Where(t => t.Status == CommonStatusEnum.Enable && t.UserType == UserTypeEnum.None)
-                .Where(t => t.CreatedTime != null && t.CreatedTime < cutoff)
-                .ExecuteCommandAsync();
+            if (recentRequests.Contains((employee.TenantId, employee.EmployeeId)))
+            {
+                requestCount++;
+                continue;
+            }
+
+            disabledEmployeeList.Add((employee.TenantId, employee.EmployeeId));
         }
 
-        return
-            $"符合检查条件：{employeeList.Count}人；最近30天有登录：{employeeList.Count(t => recentLogins.Contains((t.TenantId, t.EmployeeId)))}人；禁用：{disabledCount}人。";
+        int disabledCount = 0;
+
+        // 仅修改当前租户仍符合条件的普通职员，按租户分批更新，不撤销会话。
+        foreach (IGrouping<long, (long TenantId, long EmployeeId)> group in disabledEmployeeList.GroupBy(gb => gb.TenantId))
+        {
+            long tenantId = group.Key;
+            foreach (long[] batch in group.Select(sl => sl.EmployeeId).Chunk(200))
+            {
+                disabledCount += await db.Updateable<TenantUserModel>()
+                    .SetColumns(t => new TenantUserModel {Status = CommonStatusEnum.Disable, RowVersion = t.RowVersion + 1})
+                    .Where(t => t.TenantId == tenantId && batch.Contains(t.EmployeeId))
+                    .Where(t => t.Status == CommonStatusEnum.Enable && t.UserType == UserTypeEnum.None)
+                    .Where(t => t.CreatedTime != null && t.CreatedTime < cutoff)
+                    .ExecuteCommandAsync();
+            }
+        }
+
+        return $"符合检查条件：{employeeList.Count}人；最近30天有登录：{loginCount}人；无登录但有业务请求：{requestCount}人；禁用：{disabledCount}人。";
     }
 }
