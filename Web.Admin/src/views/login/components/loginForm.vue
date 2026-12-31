@@ -73,6 +73,7 @@
 							<span v-else>账号</span>
 						</template>
 						<el-input
+							ref="accountRef"
 							v-model="formData.account"
 							placeholder="请输入登录账号"
 							:prefix-icon="User"
@@ -81,13 +82,13 @@
 							autocapitalize="off"
 							autocomplete="username"
 							spellcheck="false"
-							tabindex="1"
 							@change="handleAccountChange"
 						/>
 					</el-form-item>
 
 					<el-form-item label="密码" prop="password">
 						<el-input
+							ref="passwordRef"
 							type="password"
 							v-model="formData.password"
 							placeholder="请输入登录密码"
@@ -95,7 +96,6 @@
 							show-password
 							:show-word-limit="false"
 							autocomplete="current-password"
-							tabindex="2"
 						/>
 					</el-form-item>
 
@@ -157,14 +157,14 @@
 </template>
 
 <script setup lang="ts">
-import { computed, useTemplateRef } from "vue";
+import { computed, useTemplateRef, watch } from "vue";
 import { ArrowLeftBold, Close, Lock, Plus, Right, User } from "@element-plus/icons-vue";
 import { type FaButtonInstance, useOverlay } from "fast-element-plus";
 import { ImageCaptcha } from "@/components";
 import { useApp } from "@/stores";
 import { useLogin } from "../useLogin";
 import PasswordReset from "./passwordReset.vue";
-import type { FormInstance, FormRules } from "element-plus";
+import type { FormInstance, FormRules, InputInstance } from "element-plus";
 import type { LoginTenantOutput } from "@/api/services/Auth/login/models/LoginTenantOutput";
 
 defineOptions({
@@ -182,6 +182,8 @@ const props = defineProps<{
 
 const appStore = useApp();
 const elFormRef = useTemplateRef<FormInstance>("elFormRef");
+const accountRef = useTemplateRef<InputInstance>("accountRef");
+const passwordRef = useTemplateRef<InputInstance>("passwordRef");
 const faButtonRef = useTemplateRef<FaButtonInstance>("faButtonRef");
 const captchaRef = useTemplateRef<InstanceType<typeof ImageCaptcha>>("captchaRef");
 const passwordResetRef = useTemplateRef<InstanceType<typeof PasswordReset>>("passwordResetRef");
@@ -201,6 +203,16 @@ const {
 	handleFormLogin,
 	handleKeyupEnter,
 } = useLogin(elFormRef, faButtonRef, captchaRef);
+
+// out-in 过渡会延迟挂载新表单，等输入框就绪后再聚焦。
+watch(
+	[accountRef, passwordRef],
+	([account, password]) => {
+		const input = formStep.value === "TenantAccount" ? password : account;
+		input?.focus();
+	},
+	{ flush: "post" }
+);
 
 const variantEyebrow = computed(() => {
 	switch (props.variant) {
